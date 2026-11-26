@@ -1,0 +1,52 @@
+{
+  "game": {
+    "scenario_id": "1444-exclusive-edition",
+    "rules_version": "EU: Cena wladzy base + Solo & Bot Rules 1.0",
+    "age": 1,
+    "round": 1,
+    "phase": "action",
+    "active_realm_id": null,
+    "action_phase_end_triggered": false,
+    "pass_order": []
+  },
+  "bots": {
+    "poland": {
+      "realm_id": "poland",
+      "difficulty": "normal",
+      "bp_available": 0,
+      "bp_spent": 0,
+      "focus": {
+        "economic": 0,
+        "expansion": 0,
+        "political": 0,
+        "warfare": 0
+      },
+      "army": {
+        "ready": 0,
+        "unavailable": 0,
+        "reserve": 3,
+        "on_map": false
+      },
+      "enemies": [],
+      "alliances": [],
+      "marriages": [],
+      "truces": [],
+      "idea_ids": [],
+      "milestone_ids": [],
+      "state_religion": "catholic",
+      "prestige": 0,
+      "colonists": 0,
+      "event_taken_this_round": false
+    }
+  },
+  "board_status": {
+    "poland": {
+      "under_attack": false,
+      "can_siege_here": null,
+      "hostile_target_in_reach": null,
+      "local_army_capacity": null,
+      "can_extend_naval_bridge": null
+    }
+  },
+  "turn": null
+}

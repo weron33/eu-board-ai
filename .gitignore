@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+
+# IDE
+.idea/
+
+# Local tooling
+.claude/settings.local.json
+
+# Rulebook PDFs (copyrighted, kept local only)
+files/**/*.pdf
