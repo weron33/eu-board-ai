@@ -30,16 +30,19 @@ arrow below was traced to its actual destination by cropping the page at
 six points are worth flagging explicitly for anyone checking this against
 the physical page:
 
-  1. The entry hex "Has 2+ [BP] left, and Army in an Area where it can Siege
-     Provinces?" has a NO arrow that looks, at a casual glance, like it feeds
-     the nearby "Any Areas with Bot's Army where Army would not trigger a
-     Battle?" hex (they are drawn close together). It does not: the dashed
-     line actually runs down and across the whole middle of the page,
-     underneath "Army is on the map?" and "Army ≥ 2x any Invading force?"
-     without touching either, and lands on "Can placing a Ship sufficiently
-     increase MAC in Area with Invaders?" — skipping the entire Army-buildup
-     / MAC / Land-Battle cluster described in point 2 below. Confirmed by
-     continuously tracing the line across three overlapping crops.
+  1. CORRECTION (confirmed by the user against the physical page, and
+     re-verified here by pixel-tracing the rendered PDF at 400 DPI): the
+     entry hex "Has 2+ [BP] left, and Army in an Area where it can Siege
+     Provinces?" has a NO arrow — a short dashed line, bending once — that
+     lands squarely on "Army ≥ 2x any Invading force?", the SAME hex the 5-6
+     die-roll branch above also feeds (its arrowhead sits immediately beside
+     the die's own "5-6" arrowhead, both entering that hex's top-left point).
+     It does NOT skip the Army-buildup cluster to land on "Can placing a Ship
+     sufficiently increase MAC in Area with Invaders?" as an earlier pass at
+     this page concluded — that reading mistook a difference in where two
+     dashed lines happened to separate (see point 4) for where this one
+     actually ends. `decide_defend_action` reuses `_army_buildup_chain` for
+     this NO, same as the 5-6 roll, just without needing a roll first.
 
   2. "Any Areas with Bot's Army where Army would not trigger a Battle?" has a
      NO arrow drawn as a long dashed line that runs along the very top of
@@ -216,7 +219,10 @@ def decide_defend_action(f: DefendFacts) -> DefendOutcome:
             if roll <= 4:
                 return DefendOutcome(DefendStep.GO_TO_SIEGE, note="Gain 1 BP.")
             return _army_buildup_chain(f)
-        return _ship_naval_chain(f)
+        # NO (confirmed by the user against the physical page, pixel-traced):
+        # lands directly on "Army ≥ 2x any Invading force?" -- the same hex
+        # the 5-6 die roll above also feeds -- not on the ship/naval cluster.
+        return _army_buildup_chain(f)
 
     return _army_deployed_can_siege_chain(f)
 
@@ -235,7 +241,9 @@ def _army_deployed_can_siege_chain(f: DefendFacts) -> DefendOutcome:
 
 def _army_buildup_chain(f: DefendFacts) -> DefendOutcome:
     """"Army ≥ 2x any Invading force?" down through the recruit loop and
-    "Army ≥ any Invader's force?", reached after the entry die rolls 5-6."""
+    "Army ≥ any Invader's force?", reached both after the entry die rolls
+    5-6 AND directly from the entry hex's own NO (docstring point 1) --
+    the two inputs land on the same hex, one via the die, one without."""
 
     if f.army_size_at_least_2x_invading_force:
         return _army_on_map_chain(f)
@@ -303,9 +311,10 @@ def _no_safe_area_chain(f: DefendFacts) -> DefendOutcome:
 
 def _ship_naval_chain(f: DefendFacts) -> DefendOutcome:
     """"Can placing a Ship sufficiently increase MAC in Area with
-    Invaders?" — reached when the entry "Has 2+ BP left, and Army..." hex
-    was NO (docstring point 1: this is NOT reached from the Army-buildup
-    cluster)."""
+    Invaders?" — reached only from `_army_on_map_chain`'s "Invaders in any
+    Area where Bot's MAC ≥ Invading force?" = NO (docstring point 4); NOT
+    from the entry hex's own NO (docstring point 1 -- that lands on the
+    Army-buildup cluster instead, same as the 5-6 die roll)."""
 
     if f.can_ship_increase_mac_enough_for_invaders:
         roll = _require_roll(f.ship_placement_roll, "ship_placement_roll")
@@ -481,15 +490,18 @@ if __name__ == "__main__":
     # so the confirmed NO arrow sends it into the ship/naval cluster —
     # docstring point 4 — which falls through to the k_fallback_roll die)
 
-    # Example 5: entry hex NO (can't siege / not enough BP) -> ship/naval
-    # cluster: a ship can help, die rolls high (5-6) -> place it, which
-    # triggers a Naval Battle.
+    # Example 5: entry hex NO (can't siege / not enough BP) -> straight into
+    # the Army-buildup cluster (no die roll needed -- docstring point 1),
+    # Army already ≥ 2x the Invading force so it skips the recruit loop, Army
+    # is on the map but MAC doesn't cover the Invaders -> ship/naval cluster:
+    # a ship can help, die rolls high (5-6) -> place it, which triggers a
+    # Naval Battle.
     facts5 = DefendFacts(
         bp_available=1,
         any_area_with_invaders=True,
         can_siege_here=False,
-        army_size_at_least_2x_invading_force=False,
-        army_size_at_least_invading_force=False,
+        army_size_at_least_2x_invading_force=True,
+        army_size_at_least_invading_force=True,
         has_units_in_reserve=False,
         army_on_map=True,
         any_own_area_avoids_battle=False,
