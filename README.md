@@ -51,8 +51,24 @@ Most bot action flowcharts are ported (see the table in
 Resolution aren't ported yet — those are played out at the table and the
 result is reported back.
 
-## Note on the rulebook files
+## Copyright note on the rulebooks
 
-`files/` contains scans of the commercially published rulebooks. If this
-repo is public, consider whether you want those committed, or `.gitignore`
-them and keep them local only.
+This repo does **not** include the rulebook PDFs — `files/**/*.pdf` is
+gitignored, since those are scans of commercially published, copyrighted
+material (the EU: Price of Power rulebook and the Solo & Bot Rules
+booklet) and aren't this project's to redistribute.
+
+To use these skills you need your own legitimately obtained copies:
+
+- If you own the physical game, scan or photograph your own rulebook and
+  Solo & Bot Rules booklet.
+- Otherwise, search for the official rulebook and the "Solo and Bot
+  Rules" PDF for **Europa Universalis: The Price of Power** — the
+  publisher or designer may offer them as a free download (many board
+  games post rulebooks publicly for reference even if the game itself is
+  paid).
+
+Drop the PDFs into `files/general/` and `files/bots/` (matching the
+existing `.gitkeep` placeholders) and the skills will read from there.
+This project only contains original code that *references* page/section
+numbers in those books — it doesn't reproduce their text or art.

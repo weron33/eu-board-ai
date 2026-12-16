@@ -342,8 +342,11 @@ def alliance_a_outcome(alliance_possible: bool) -> AllianceOutcome:
     bundles the page's own footnote 1 verbatim: "Alliance requires: Bot is at
     Peace and has < 3 [alliance flags] in play, target is at Peace and is not
     Bot's Ally, and any Ally of target has fewer [relations cubes] than Bot
-    in target's Areas." YES places the alliance flag; NO tries Royal Marriage
-    with a freshly-rolled target instead (`royal_marriage_b_outcome`).
+    in target's Areas." YES places the alliance flag and ends the turn
+    directly (`AllianceOutcome.PLACE_ALLIANCE_FLAG` is a plain action box,
+    not a branch -- confirmed by the user against the physical page: it has
+    no NO output of its own); NO tries Royal Marriage with a freshly-rolled
+    target instead (`royal_marriage_b_outcome`).
     """
     if alliance_possible:
         return AllianceOutcome.PLACE_ALLIANCE_FLAG
@@ -354,8 +357,8 @@ def alliance_b_outcome(alliance_possible: bool) -> AllianceOutcome:
     """Alliance hex "B" (reached after "Select such NPR with highest Tax
     Income (prefer NPR married to Bot)" following "2+ relations cubes
     adjacent to Bot" = YES). Same `alliance_possible` definition as hex "A"
-    (footnote 1). YES places the alliance flag (same action/box as hex "A"'s
-    YES).
+    (footnote 1). YES places the alliance flag and ends the turn directly
+    (same action/box as hex "A"'s YES; see that function's docstring).
 
     NO rejoins `relations_placement_step` (the FIRST "Any free space in
     target's Areas?" hex) -- confirmed by the user against the physical
@@ -373,9 +376,11 @@ def alliance_b_outcome(alliance_possible: bool) -> AllianceOutcome:
 # ---------------------------------------------------------------------------
 # Royal Marriage sub-chain. "Place [alliance flag] on target's Capital, and
 # add 1 [relations cube] there if space" (AllianceOutcome.PLACE_ALLIANCE_FLAG,
-# from either alliance hex) unconditionally leads to target_flag_check; the
-# FIRST "Go to: Diplomatic Target Chart (roll for target)" (LadderStep's
-# ROLL_DIPLOMATIC_TARGET) also unconditionally leads to target_flag_check.
+# from either alliance hex) is a plain action box with no NO output -- it
+# ends the turn directly (confirmed by the user against the physical page)
+# and does NOT feed into target_flag_check below. Only the FIRST "Go to:
+# Diplomatic Target Chart (roll for target)" (LadderStep's
+# ROLL_DIPLOMATIC_TARGET) leads into target_flag_check.
 # ---------------------------------------------------------------------------
 
 
@@ -385,14 +390,12 @@ class TargetFlagCheckStep(str, Enum):
 
 
 def target_flag_check(has_alliance_flag_on_target_npr: bool) -> TargetFlagCheckStep:
-    """"[Alliance flag] on target NPR?" — "target" here is whichever NPR is
-    currently being courted: the one just allied with via `alliance_a/b_outcome`
-    (so this is trivially YES in that case, since the flag was just placed —
-    kept anyway for model fidelity to the printed hex) or the fresh NPR rolled
-    on the external Diplomatic Target Chart (genuinely uncertain in that
-    case). YES proceeds to `royal_marriage_b_outcome`; NO rejoins
-    `relations_placement_step` (the FIRST "Any free space in target's Areas?"
-    hex — confirmed by tracing a long near-parallel dashed line back to it).
+    """"[Alliance flag] on target NPR?" — reached only from the FIRST "Go to:
+    Diplomatic Target Chart (roll for target)" (the freshly rolled NPR's
+    alliance-flag status is genuinely uncertain here). YES proceeds to
+    `royal_marriage_b_outcome`; NO rejoins `relations_placement_step` (the
+    FIRST "Any free space in target's Areas?" hex — confirmed by tracing a
+    long near-parallel dashed line back to it).
     """
     if has_alliance_flag_on_target_npr:
         return TargetFlagCheckStep.CHECK_ROYAL_MARRIAGE
@@ -542,7 +545,7 @@ if __name__ == "__main__":
     print(bonus)  # 2 (3+ Diplomatic Ideas -> +2 cubes on top of the printed 2)
 
     alliance = alliance_a_outcome(alliance_possible=True)
-    print(alliance)  # AllianceOutcome.PLACE_ALLIANCE_FLAG
+    print(alliance)  # AllianceOutcome.PLACE_ALLIANCE_FLAG -- ends the turn directly
 
     # Alliance hex "B": NO rejoins `relations_placement_step` (the FIRST
     # "Any free space in target's Areas?" hex), not a dead end.
@@ -551,6 +554,9 @@ if __name__ == "__main__":
     print(relations_placement_step(any_free_space_in_npr_areas=False))
     # RelationsPlacementStep.COVERT_ACTION
 
+    # target_flag_check is reached only via a fresh "Go to: Diplomatic Target
+    # Chart" roll -- never from alliance_a/b_outcome's PLACE_ALLIANCE_FLAG,
+    # which ends the turn on its own.
     flag_check = target_flag_check(has_alliance_flag_on_target_npr=True)
     print(flag_check)  # TargetFlagCheckStep.CHECK_ROYAL_MARRIAGE
 
